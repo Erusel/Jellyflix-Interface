@@ -1,13 +1,20 @@
 /* ============================================================
    JELLYFLIX NAV - nouvelle barre de navigation façon Netflix
-   Logo + liens vers tes bibliothèques + recherche extensible.
-   Plugin Jellyflix Interface. Jellyfin 10.11 à 12.3 (mode Legacy), client web.
-   (le style est dans le thème Jellyflix, addons/navbar.css)
+   Logo + liens vers tes bibliothèques + recherche extensible + avatar et menu du compte.
+   La même barre sur toutes les pages de l'utilisateur (accueil, bibliothèques, recherche,
+   réglages, profil…), en mode Legacy comme en mode Modern.
+   Plugin Jellyflix Interface. Jellyfin 10.11 et 12.x, client web.
+   (le style est dans le thème Jellyflix, addons/navbar.css et addons/modern.css)
    ============================================================ */
 (function () {
   "use strict";
 
   var views = null, loadingViews = false, searchTimer = null;
+
+  var st = document.createElement("style");
+  st.id = "nf-nav-style";
+  st.textContent = "html.nf-own-user .skinHeader .headerUserButton{display:none!important}";
+  document.head.appendChild(st);
 
   function api() { return window.ApiClient; }
 
@@ -52,50 +59,84 @@
   /* ---------- Mode Modern (Jellyfin 12) : notre propre barre, la barre MUI est masquée ---------- */
   function flag(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
 
+  /* ---------- Compte : avatar + menu, dans les deux modes ----------
+     Les infos du compte sont relues sur le serveur : le cache de Jellyfin peut dater d'avant
+     le changement de photo (la photo n'apparaissait alors qu'après un passage par le profil). */
+  var me = null, meAt = 0, meLoading = false;
+  function loadMe(force) {
+    var a = api(), id = a && a.getCurrentUserId && a.getCurrentUserId();
+    if (!id || meLoading) return;
+    if (!force && me && me.Id === id && Date.now() - meAt < 300000) return;
+    meLoading = true;
+    a.getJSON(a.getUrl("Users/" + id)).then(function (u) {
+      me = u; meAt = Date.now();
+      paintUsers();
+    }).catch(function () {}).then(function () { meLoading = false; });
+  }
+
+  function umItem(act, icon, label) {
+    return '<button type="button" class="nf-um-item" data-a="' + act + '"><span class="material-icons" aria-hidden="true">' + icon + "</span>" + label + "</button>";
+  }
+  function paintUser(wrap) {
+    var a = api(), btn = wrap.querySelector(".nf-avatar"), menu = wrap.querySelector(".nf-umenu");
+    var admin = !!(me && me.Policy && me.Policy.IsAdministrator);
+    var key = me ? [me.Id, me.Name, me.PrimaryImageTag || "", admin, !!window.nfStudio, modern()].join("|") : "";
+    if (wrap.getAttribute("data-key") === key) return;
+    wrap.setAttribute("data-key", key);
+    if (!me) { btn.innerHTML = '<span class="material-icons" aria-hidden="true" style="font-size:1.4rem">person</span>'; return; }
+    var name = me.Name || "", url = "";
+    if (me.PrimaryImageTag && a) url = a.getUrl("Users/" + me.Id + "/Images/Primary", { tag: me.PrimaryImageTag, maxHeight: 128 });
+    btn.textContent = url ? "" : (name.charAt(0) || "?").toUpperCase();
+    btn.style.backgroundImage = url ? 'url("' + url + '")' : "";
+    btn.title = name;
+    menu.innerHTML = '<div class="nf-um-head"><span class="nf-um-av" style="' + (url ? "background-image:url(&quot;" + url + "&quot;)" : "") + '">' +
+      (url ? "" : esc((name.charAt(0) || "?").toUpperCase())) + '</span><span class="nf-um-name">' + esc(name) + "</span></div>" +
+      umItem("settings", "settings", "R\u00e9glages") + umItem("profile", "person", "Profil") +
+      (admin ? umItem("dash", "dashboard", "Tableau de bord") + (window.nfStudio ? umItem("studio", "edit_note", "Studio m\u00e9tadonn\u00e9es") : "") : "") +
+      (modern() ? umItem("native", "swap_horiz", "Barre Jellyfin d'origine") : "") +
+      '<div class="nf-um-sep"></div>' + umItem("logout", "exit_to_app", "Se d\u00e9connecter");
+  }
+  function paintUsers() { document.querySelectorAll(".nf-user").forEach(paintUser); }
+
   function userMenu(target) {
-    var a = api();
-    if (!a || !a.getCurrentUser) return;
     var wrap = document.createElement("div");
     wrap.className = "nf-user";
-    wrap.innerHTML = '<button class="nf-avatar" title="Compte"></button><div class="nf-umenu"></div>';
+    wrap.innerHTML = '<button type="button" class="nf-avatar" aria-haspopup="true" title="Compte"></button><div class="nf-umenu" role="menu"></div>';
     target.appendChild(wrap);
     var btn = wrap.querySelector(".nf-avatar"), menu = wrap.querySelector(".nf-umenu");
-    function item(act, label) { return '<button class="nf-um-item" data-a="' + act + '">' + label + "</button>"; }
-    btn.innerHTML = '<span class="material-icons" style="font-size:1.4rem">person</span>';
-    var uid = a.getCurrentUserId();
-    var pu = a.getCurrentUser ? Promise.resolve(a.getCurrentUser()) : Promise.reject(new Error("no user api"));
-    pu.catch(function () { return a.getJSON(a.getUrl("Users/" + uid)); }).then(function (u) {
-      var name = u.Name || "";
-      btn.textContent = (name.charAt(0) || "?").toUpperCase();
-      if (u.PrimaryImageTag) {
-        var url = a.getUrl("Users/" + (u.Id || uid) + "/Images/Primary", { tag: u.PrimaryImageTag, maxHeight: 128 });
-        var im = new Image();
-        im.onload = function () { btn.textContent = ""; btn.style.backgroundImage = 'url("' + url + '")'; };
-        im.src = url;
-      }
-      var admin = u.Policy && u.Policy.IsAdministrator;
-      menu.innerHTML = '<div class="nf-um-name">' + esc(name) + "</div>" + item("settings", "R\u00e9glages") +
-        (admin ? item("dash", "Tableau de bord") + (window.nfStudio ? item("studio", "Studio m\u00e9tadonn\u00e9es") : "") : "") + item("native", "Barre Jellyfin d'origine") + item("logout", "Se d\u00e9connecter");
-    }).catch(function () {
-      menu.innerHTML = item("settings", "R\u00e9glages") + item("dash", "Tableau de bord") +
-        item("native", "Barre Jellyfin d'origine") + item("logout", "Se d\u00e9connecter");
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      document.querySelectorAll(".nf-user.open").forEach(function (x) { if (x !== wrap) x.classList.remove("open"); });
+      wrap.classList.toggle("open");
     });
-    btn.addEventListener("click", function (e) { e.stopPropagation(); wrap.classList.toggle("open"); });
-    document.addEventListener("click", function () { wrap.classList.remove("open"); });
     menu.addEventListener("click", function (e) {
       var b = e.target.closest(".nf-um-item");
       if (!b) return;
       wrap.classList.remove("open");
-      var act = b.getAttribute("data-a");
-      if (act === "settings") window.location.hash = "#/mypreferencesmenu";
+      var a = api(), act = b.getAttribute("data-a"), id = a && a.getCurrentUserId && a.getCurrentUserId();
+      if (act === "settings") window.location.hash = "#/mypreferencesmenu?userId=" + id;
+      else if (act === "profile") window.location.hash = "#/userprofile?userId=" + id;
       else if (act === "dash") window.location.hash = "#/dashboard";
       else if (act === "studio") { if (window.nfStudio) window.nfStudio.open(); }
       else if (act === "native") { try { localStorage.setItem("nf_mnav", "0"); } catch (x) {} location.reload(); }
       else if (act === "logout") {
         if (window.Dashboard && window.Dashboard.logout) window.Dashboard.logout();
-        else if (a.logout) a.logout().then(function () { location.reload(); });
+        else if (a && a.logout) a.logout().then(function () { location.reload(); });
       }
     });
+    paintUser(wrap);
+    loadMe(false);
+  }
+  document.addEventListener("click", function () { document.querySelectorAll(".nf-user.open").forEach(function (x) { x.classList.remove("open"); }); });
+
+  // Mode Legacy : notre avatar remplace le bouton du compte de Jellyfin
+  function buildLegacyUser() {
+    var right = document.querySelector(".skinHeader .headerRight");
+    if (!right) return;
+    var mine = right.querySelector(":scope > .nf-user");
+    if (!mine) userMenu(right);
+    else if (mine !== right.lastElementChild) right.appendChild(mine);
+    document.documentElement.classList.add("nf-own-user");
   }
 
   function modernBar() {
@@ -153,6 +194,7 @@
   function buildLeft() {
     if (modern()) { modernBar(); return; }
     modernCleanup();
+    buildLegacyUser();
     if (document.getElementById("nf-nav")) return;
     var left = document.querySelector(".skinHeader .headerLeft");
     if (!left) return;
@@ -228,6 +270,11 @@
     document.body.classList.toggle("nf-browse", browse);
     document.body.classList.toggle("nf-home", h === "" || h === "#/" || /^#\/home/.test(h));
     document.body.classList.toggle("nf-library", /^#\/(movies|tv|music|list|livetv)/.test(h));
+    var app = !/^#!?\/(video|login|selectserver|addserver|forgotpassword|wizard|start|dashboard|configurationpage)/.test(h) &&
+      !document.body.classList.contains("dashboardDocument");
+    document.body.classList.toggle("nf-app", app);
+    // Pages hors connexion (choix du profil, mot de passe oublié…) : pas de barre Jellyflix
+    document.body.classList.toggle("nf-standalone", /^#!?\/(login|selectserver|addserver|forgotpassword|wizard|start)/.test(h));
   }
 
   /* ---------- Menu « Parcourir » (mobile / petits écrans : les liens passent dans un menu) ---------- */
@@ -334,11 +381,17 @@
     buildSearch();
     syncSearch();
     loadViews();
+    loadMe(false);
     setActive();
   }
   function schedule() { if (!pending) { pending = true; requestAnimationFrame(tick); } }
 
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("hashchange", function () { setTimeout(schedule, 150); });
+  var lastHash = location.hash;
+  window.addEventListener("hashchange", function () {
+    if (/^#!?\/userprofile/.test(lastHash)) loadMe(true);
+    lastHash = location.hash;
+    setTimeout(schedule, 150);
+  });
   setTimeout(tick, 800);
 })();

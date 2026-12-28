@@ -2,7 +2,7 @@
 
 Accueil, fiches, navigation, intro et animations façon Netflix. Module de **Jellyflix** pour Jellyfin, chargé par [Jellyflix Core](https://github.com/Erusel/Jellyflix-Core).
 
-- **Navigation** : barre du haut façon Netflix (logo, bibliothèques, Favoris, recherche extensible, menu du compte) ; « Surprends-moi » ouvre un film au hasard, non vu en priorité (bouton dé, panneau ⚙ ou touche **R**)
+- **Navigation** : barre du haut façon Netflix (logo, bibliothèques, Favoris, recherche extensible, photo de profil et menu du compte), la même sur toutes les pages, réglages et profil compris ; « Surprends-moi » ouvre un film au hasard, non vu en priorité (bouton dé, page Réglages ou touche **R**)
 - **Accueil** : bandeau avec bandes-annonces (YouTube sans interface ou bande-annonce locale), rangée « Top 10 du moment », pages Films / Séries façon Netflix (rangées par genre, vue grille avec tri et filtre), accueil Jellyflix en mode Modern
 - **Fiches** : fiche d'un film / d'une série en fenêtre par-dessus la page (bande-annonce, épisodes par saison, similaires…), aperçu agrandi au survol des affiches, pastilles qualité (4K, HDR, Dolby Vision, Atmos, langues…) sur les pages de détails
 - **Intro** : animation d'ouverture façon Netflix (~1,7 s), à l'ouverture du site et au lancement d'un film (lecteur de Jellyflix Core)
@@ -12,7 +12,7 @@ Accueil, fiches, navigation, intro et animations façon Netflix. Module de **Jel
 ## Prérequis
 
 - Jellyfin **10.11** ou **12.x**, client web (navigateur, Jellyfin Media Player…)
-- [**Jellyflix Core**](https://github.com/Erusel/Jellyflix-Core) **1.1.0 ou plus** : c'est lui qui charge les scripts de ce module
+- [**Jellyflix Core**](https://github.com/Erusel/Jellyflix-Core) **1.3.0 ou plus** : c'est lui qui charge les scripts de ce module
 - le [thème CSS Jellyflix](https://github.com/Erusel/Jellyflix) (une ligne dans *Tableau de bord → Général → CSS personnalisé*)
 
 ## Installation
@@ -30,32 +30,29 @@ Installation à la main : prendre le zip de la [dernière release](https://githu
 
 ## Réglages
 
-Dans le panneau ⚙ (en bas à droite du site), pour chaque utilisateur :
+Dans la page Réglages du site (menu du compte → Réglages, ou touche **?**), pour chaque navigateur :
 
-- Bandeau d'accueil
-- Rangée Top 10
-- Aperçu au survol
-- Fiche en fenêtre (façon Netflix)
-- Animations fluides
-- Bandes-annonces automatiques
-- Pages Films / Séries façon Netflix (Legacy)
-- Accueil Jellyflix (mode Modern)
-- Barre Jellyflix (mode Modern)
-- Intro à l'ouverture du site
-- Intro au lancement d'un film
-- Son de l'intro
+| Carte | Options |
+|---|---|
+| Accueil | Bandeau d'accueil, Rangée Top 10, Bandes-annonces automatiques, Pages Films / Séries façon Netflix, Accueil Jellyflix (mode Modern) |
+| Fiches | Aperçu au survol, Fiche en fenêtre |
+| Navigation | Barre Jellyflix (mode Modern) |
+| Intro | Intro à l'ouverture du site, Intro au lancement d'un film, Son de l'intro |
+| Animations | Animations fluides |
+
+et, dans « Raccourcis », le bouton « Rejouer l'intro ».
 
 ## Vous aviez Jellyflix Intro, Navigation, Accueil, Fiches ou Animations ?
 
-Ces cinq plugins sont réunis ici. Installez **Jellyflix Interface**, mettez **Jellyflix Core** en 1.1.0 ou plus, puis désinstallez les cinq anciens et redémarrez. Tant qu'ils sont encore là, Jellyflix Core ignore leurs scripts : rien ne tourne en double. Les réglages du panneau ⚙ sont gardés.
+Ces cinq plugins sont réunis ici. Installez **Jellyflix Interface**, mettez **Jellyflix Core** à jour, puis désinstallez les cinq anciens et redémarrez. Tant qu'ils sont encore là, Jellyflix Core ignore leurs scripts : rien ne tourne en double. Les réglages de chacun sont gardés.
 
 ## Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `src/Web/100-reglages.js` | options et bouton du panneau ⚙ |
+| `src/Web/100-reglages.js` | options et bouton de la page Réglages |
 | `src/Web/110-intro.js` | l'intro animée (`window.nfPlayIntro`, `window.nfStopIntro`) |
-| `src/Web/200-nav.js` | la barre de navigation |
+| `src/Web/200-nav.js` | la barre de navigation, la photo de profil et le menu du compte |
 | `src/Web/210-surprise.js` | « Surprends-moi » (`window.nfRandom`) et la touche R |
 | `src/Web/300-hero.js` | le bandeau d'accueil (`window.nfHero`) |
 | `src/Web/310-top10.js` | la rangée Top 10 (mode Legacy) |

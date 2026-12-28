@@ -1,7 +1,7 @@
 /* ============================================================
    JELLYFLIX INTERFACE - « Surprends-moi »
    - choisit un film au hasard (non vu en priorité) et ouvre sa page
-   - bouton dé dans la barre du haut (mode Legacy), bouton du panneau ⚙, touche R
+   - bouton dé dans la barre du haut (mode Legacy), bouton de Réglages → Jellyflix, touche R
    - window.nfRandom() : utilisé par la barre Jellyflix (200-nav.js)
    (repris de l'ancien jellyflix-plus.js)
    ============================================================ */
