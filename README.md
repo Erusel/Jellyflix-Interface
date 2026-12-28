@@ -5,7 +5,7 @@ Accueil, fiches, navigation, intro et animations façon Netflix. Module de **Jel
 - **Navigation** : barre du haut façon Netflix (logo, bibliothèques, Favoris, recherche extensible, menu du compte) ; « Surprends-moi » ouvre un film au hasard, non vu en priorité (bouton dé, panneau ⚙ ou touche **R**)
 - **Accueil** : bandeau avec bandes-annonces (YouTube sans interface ou bande-annonce locale), rangée « Top 10 du moment », pages Films / Séries façon Netflix (rangées par genre, vue grille avec tri et filtre), accueil Jellyflix en mode Modern
 - **Fiches** : fiche d'un film / d'une série en fenêtre par-dessus la page (bande-annonce, épisodes par saison, similaires…), aperçu agrandi au survol des affiches, pastilles qualité (4K, HDR, Dolby Vision, Atmos, langues…) sur les pages de détails
-- **Intro** : animation d'ouverture façon Netflix (~1,7 s), à l'ouverture du site et au lancement d'un film (avec **Jellyflix Lecteur**)
+- **Intro** : animation d'ouverture façon Netflix (~1,7 s), à l'ouverture du site et au lancement d'un film (lecteur de Jellyflix Core)
 - **Animations** : apparitions échelonnées, fondus, squelettes de chargement, menus qui glissent, retour tactile ; respecte « réduire les animations » du système
 - Les liens vers les autres modules n'apparaissent que s'ils sont installés : « Planning » (**Jellyflix Planning**), « Studio métadonnées » et crayon de la fiche (**Jellyflix Studio**)
 
@@ -65,7 +65,7 @@ Ces cinq plugins sont réunis ici. Installez **Jellyflix Interface**, mettez **J
 | `src/Web/420-pastilles.js` | les pastilles qualité |
 | `src/Web/900-motion.js` | les animations (en dernier, pour s'appliquer à tous les modules) |
 
-Les scripts de `src/Web/` sont intégrés à la DLL ; Jellyflix Core les assemble avec ceux des autres modules, dans l'ordre du numéro qui commence leur nom (tous modules confondus : Core 0xx, Interface 1xx à 4xx et 900, Lecteur 350, Studio 600, Planning 700, Notifications 800).
+Les scripts de `src/Web/` sont intégrés à la DLL ; Jellyflix Core les assemble avec ceux des autres modules, dans l'ordre du numéro qui commence leur nom (tous modules confondus : Core 0xx, 350 pour le lecteur et 8xx pour les notifications, Interface 1xx à 4xx et 900, Studio 600, Planning 700).
 
 ## Compiler
 

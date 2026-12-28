@@ -2,7 +2,7 @@
    JELLYFLIX INTRO v2 - animation d'ouverture façon Netflix (canvas)
    - ~1,7 s (2x plus rapide que la v1)
    - jouée à l'ouverture du site (une fois par session, après connexion)
-   - jouée aussi au démarrage d'un film / épisode (plugin Jellyflix Lecteur)
+   - jouée aussi au démarrage d'un film / épisode (lecteur de Jellyflix Core)
    - rendu 100 % canvas : ne dépend d'aucun CSS de Jellyfin
    Plugin Jellyflix Interface. Jellyfin 10.11 à 12.3 (mode Legacy), client web.
    ============================================================ */
