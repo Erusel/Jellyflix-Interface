@@ -1,0 +1,17 @@
+{
+  "name": "Jellyflix Interface",
+  "key": "interface",
+  "assembly": "Jellyflix.Interface",
+  "guid": "c165cad8-29d6-458a-97c2-51d8ec92174c",
+  "owner": "Erusel",
+  "category": "General",
+  "overview": "Accueil, fiches, navigation, intro et animations façon Netflix",
+  "description": "L'interface Jellyflix : barre de navigation et « Surprends-moi », bandeau d'accueil avec bandes-annonces, Top 10, pages Films / Séries, fiche en fenêtre, aperçu au survol, pastilles qualité, intro animée et animations fluides. Nécessite Jellyflix Core.",
+  "replaces": [
+    "intro",
+    "navigation",
+    "accueil",
+    "fiches",
+    "animations"
+  ]
+}
