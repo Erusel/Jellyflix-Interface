@@ -117,6 +117,9 @@
     var restorePos = false;
     if (cont && getComputedStyle(cont).position === "static") { cont.style.position = "relative"; restorePos = true; }
 
+    // intro plein écran : les apparitions de la page attendent qu'elle s'efface (voir 900-motion)
+    if (!cont) document.documentElement.classList.add("nf-intro-on");
+
     var host = document.createElement("div");
     host.id = "nf-intro";
     host.style.cssText = cont
@@ -263,6 +266,7 @@
       cancelAnimationFrame(raf);
       stopSound();
       document.removeEventListener("keydown", onKey, true);
+      document.documentElement.classList.remove("nf-intro-on");   // la page s'anime pendant que l'intro s'efface
       host.style.opacity = "0";
       setTimeout(function () {
         host.remove();
@@ -311,9 +315,34 @@
   };
 
   /* ---------- Ouverture du site : une fois par session, après connexion ---------- */
+  // une session déjà ouverte sur cet appareil (Jellyfin garde ses identifiants dans localStorage)
+  function hasSession() {
+    try {
+      var c = JSON.parse(localStorage.getItem("jellyfin_credentials") || "{}");
+      return (c.Servers || []).some(function (s) { return s && s.AccessToken && s.UserId; });
+    } catch (e) { return false; }
+  }
   function start() {
     if (flag("nf_intro", "1") === "0") return;
     try { if (sessionStorage.getItem(SESSION_KEY)) return; } catch (e) {}
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var outside = /login|selectserver|startup|wizard|video/i.test(location.hash);
+    // l'intro va jouer : écran noir tout de suite, sinon l'accueil s'affiche une fraction de seconde avant elle
+    var cover = null;
+    if (!reduced && !outside && hasSession()) {
+      cover = document.createElement("div");
+      cover.id = "nf-intro-cover";
+      cover.style.cssText = "position:fixed!important;inset:0!important;z-index:2147483647!important;background:#000!important;";
+      document.body.appendChild(cover);
+      document.documentElement.classList.add("nf-intro-on");
+      setTimeout(dropCover, 5000);   // filet de sécurité
+    }
+    function dropCover() {
+      if (!cover) return;
+      cover.remove();
+      cover = null;
+      if (!running) document.documentElement.classList.remove("nf-intro-on");
+    }
     var tries = 0;
     (function wait() {
       var a = window.ApiClient;
@@ -321,11 +350,14 @@
       var onLogin = /login|selectserver|startup|wizard/i.test(location.hash);
       if (uid && !onLogin) {
         try { sessionStorage.setItem(SESSION_KEY, "1"); } catch (e) {}
-        if (/^#\/video/.test(location.hash)) return; // le lecteur gère son propre lancement
+        if (/^#\/video/.test(location.hash)) { dropCover(); return; } // le lecteur gère son propre lancement
         play({ mode: "site" });
+        dropCover();   // l'intro est maintenant par-dessus
         return;
       }
-      if (++tries < 240) setTimeout(wait, 500);
+      if (onLogin) dropCover();
+      // les premières secondes : on vérifie souvent (l'intro doit partir dès que la session est prête)
+      if (++tries < 300) setTimeout(wait, tries < 60 ? 100 : 500);
     })();
   }
 

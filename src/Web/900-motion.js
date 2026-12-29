@@ -1,13 +1,15 @@
 /* ============================================================
    JELLYFLIX MOTION - animations fluides partout
-   - apparition échelonnée des cartes, rangées, épisodes, similaires, notifications
+   - apparition échelonnée des cartes, rangées, épisodes, similaires, notifications, au moment où elles
+     arrivent à l'écran (et pas avant : une rangée plus bas s'anime quand on y descend)
+   - pendant l'intro JELLYFLIX, les apparitions attendent : elles se jouent quand l'intro s'efface
    - fondu des images au chargement, squelettes brillants pendant le chargement des rangées
    - menus / panneaux (compte, cloche, genres, réglages, lecteur) qui glissent et se fondent
    - barre du haut qui descend, soulignement animé des liens, dé qui tourne, pastille qui rebondit
    - bandeau : zoom lent sur l'image, texte qui monte à chaque changement de titre
    - fenêtre de fiche : sections qui apparaissent l'une après l'autre
    - retour tactile (léger rétrécissement) sur tous les boutons
-   - respecte « réduire les animations » du système ; interrupteur dans le panneau ⚙
+   - respecte « réduire les animations » du système ; interrupteur dans la page Réglages
    Plugin Jellyflix Interface (chargé en dernier : fichier 900). Jellyfin 10.11 à 12.3.
    ============================================================ */
 (function () {
@@ -31,8 +33,16 @@
   @keyframes nfPopIn   { 0% { opacity: 0; transform: scale(.4); } 60% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
   @keyframes nfShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-  /* ----- apparition échelonnée (la classe est posée par le script, le délai aussi) ----- */
+  /* ----- apparition échelonnée : nf-wait = en attente (pas encore à l'écran), nf-reveal = s'anime ;
+     le script pose les classes et le délai (--d), puis retire nf-reveal à la fin (un déplacement ne la rejoue pas) ----- */
+  html.nf-motion .nf-wait { opacity: 0; }
   html.nf-motion .nf-reveal { animation: nfRise .6s var(--nf-ease) var(--d, 0ms) backwards; }
+  html.nf-motion .nfl-row.nf-reveal, html.nf-motion .nfpl-home.nf-reveal { animation-name: nfFadeIn; animation-duration: .5s; }
+
+  /* ----- intro JELLYFLIX à l'ouverture du site : tout attend qu'elle s'efface ----- */
+  html.nf-intro-on .nf-reveal, html.nf-intro-on #nf-mroot > *, html.nf-intro-on #nf-top, html.nf-intro-on .skinHeader .headerTop,
+  html.nf-intro-on .nf-hero, html.nf-intro-on .nf-slide.active .nf-content > *, html.nf-intro-on .nf-top10 > h2,
+  html.nf-intro-on .nfl-head, html.nf-intro-on .page:not(.hide) { animation-play-state: paused !important; }
 
   /* ----- fondu des images ----- */
   html.nf-motion img.nf-fadeimg { opacity: 0; transition: opacity .6s var(--nf-ease); }
@@ -53,10 +63,11 @@
   html.nf-motion .nfl-scroll, html.nf-motion #nf-mroot, html.nf-motion #nfm { scroll-behavior: smooth; }
 
   /* ----- pages et surcouches ----- */
-  html.nf-motion #nf-mroot { animation: nfFadeIn .5s var(--nf-ease) backwards; }
-  html.nf-motion .nfl-body > * { animation: nfRise .55s var(--nf-ease) backwards; }
+  /* surcouche (mode Modern) : le fond sombre est là tout de suite (la page native de Jellyfin, dessous, ne
+     transparaît pas), seul le contenu fait le fondu */
+  html.nf-motion #nf-mroot > * { animation: nfFadeIn .5s var(--nf-ease) backwards; }
   html.nf-motion .nfl-head { animation: nfFadeIn .7s var(--nf-ease) .15s backwards; }
-  html.nf-motion .nf-top10 { animation: nfRise .7s var(--nf-ease) .1s backwards; }
+  html.nf-motion .nf-top10 > h2 { animation: nfFadeIn .6s var(--nf-ease) backwards; }
   html.nf-motion #itemDetailPage:not(.hide) .detailImageContainer   { animation: nfRise .7s var(--nf-ease) backwards; }
   html.nf-motion #itemDetailPage:not(.hide) .nameContainer          { animation: nfRise .7s var(--nf-ease) .08s backwards; }
   html.nf-motion #itemDetailPage:not(.hide) .itemMiscInfo           { animation: nfRise .7s var(--nf-ease) .14s backwards; }
@@ -82,12 +93,13 @@
   html.nf-motion .nf-bell:hover .material-icons { transform: rotate(14deg); }
   html.nf-motion .nf-badge:not([hidden]) { animation: nfPopIn .5s var(--nf-spring); }
 
-  /* ----- menus et panneaux : ils glissent et se fondent au lieu d'apparaître d'un coup ----- */
-  html.nf-motion .nf-umenu, html.nf-motion .nf-bellwrap .nf-npanel {
+  /* ----- menus et panneaux : ils glissent et se fondent au lieu d'apparaître d'un coup
+     (le menu du compte a sa propre animation, courte, dans 200-nav) ----- */
+  html.nf-motion .nf-bellwrap .nf-npanel {
     display: block !important; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.97); transform-origin: top right;
     transition: opacity .22s var(--nf-ease), transform .3s var(--nf-ease), visibility 0s linear .3s;
   }
-  html.nf-motion .nf-user.open .nf-umenu, html.nf-motion .nf-bellwrap.open .nf-npanel {
+  html.nf-motion .nf-bellwrap.open .nf-npanel {
     opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
   }
   html.nf-motion .nfl-gmenu {
@@ -101,11 +113,7 @@
   }
   html.nf-motion #nfp-panel { transform-origin: top right; transform: translateY(-10px) scale(.97); }
   html.nf-motion #nf-panel.open, html.nf-motion #nfp-panel.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-  html.nf-motion .nf-user.open .nf-um-item, html.nf-motion .nfl-gmenu.open .nfl-g { animation: nfRise .35s var(--nf-ease) backwards; }
-  html.nf-motion .nf-user.open .nf-um-item:nth-child(2) { animation-delay: .04s; }
-  html.nf-motion .nf-user.open .nf-um-item:nth-child(3) { animation-delay: .08s; }
-  html.nf-motion .nf-user.open .nf-um-item:nth-child(4) { animation-delay: .12s; }
-  html.nf-motion .nf-user.open .nf-um-item:nth-child(5) { animation-delay: .16s; }
+  html.nf-motion .nfl-gmenu.open .nfl-g { animation: nfRise .35s var(--nf-ease) backwards; }
   html.nf-motion .nfl-gmenu.open .nfl-g:nth-child(-n+18) { animation-delay: calc(var(--gi, 0) * 14ms); }
 
   /* ----- aperçu au survol, fiche, alertes ----- */
@@ -170,7 +178,55 @@
   document.head.appendChild(st);
 
   /* ---------- Apparitions échelonnées + fondu des images ---------- */
-  var REVEAL = ".nf-card, .nfl-poster, .nf-t10-item, .nfl-row, .nfm-ep, .nfm-sc, .nf-nitem";
+  var REVEAL = ".nf-card, .nfl-poster, .nf-t10-item, .nfl-row, .nfm-ep, .nfm-sc, .nf-nitem, .nfpl-home";
+  // groupe : les cartes d'une rangée apparaissent ensemble quand la RANGÉE arrive à l'écran
+  // (une carte cachée à droite dans le défilement horizontal ne serait jamais « visible » toute seule)
+  var GROUP = ".nfl-row, .nf-top10";
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var io = !reduced && "IntersectionObserver" in window ? new IntersectionObserver(onSeen, { rootMargin: "0px 0px -4% 0px" }) : null;
+  var batch = [];
+
+  function track(el) {
+    if (el._nfr) return;
+    el._nfr = 1;
+    if (reduced) return;
+    var g = el.matches(GROUP) ? el : ((el.parentElement && el.parentElement.closest(GROUP)) || el);
+    if (!io || g._nfSeen) { batch.push(el); return; }       // déjà à l'écran : tout de suite
+    el.classList.add("nf-wait");
+    (g._nfPend = g._nfPend || []).push(el);
+    if (!g._nfObs) { g._nfObs = 1; io.observe(g); }
+  }
+  function onSeen(entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var g = en.target;
+      io.unobserve(g);
+      g._nfSeen = 1;
+      (g._nfPend || []).forEach(function (el) { batch.push(el); });
+      g._nfPend = null;
+    });
+    reveal();
+  }
+  // délais échelonnés dans l'ordre d'arrivée (rangées d'un côté, cartes de l'autre)
+  function reveal() {
+    var nRow = 0, nItem = 0, list = batch;
+    batch = [];
+    list.forEach(function (el) {
+      var row = el.classList.contains("nfl-row") || el.classList.contains("nfpl-home");
+      var i = row ? nRow++ : nItem++;
+      el.style.setProperty("--d", Math.min(i, 12) * (row ? 90 : 45) + "ms");
+      el.classList.remove("nf-wait");
+      el.classList.add("nf-reveal");
+    });
+  }
+  // fin de l'apparition : on retire la classe (un élément déplacé plus tard ne rejoue pas son animation)
+  document.addEventListener("animationend", function (e) {
+    var el = e.target;
+    if (el.classList && el.classList.contains("nf-reveal") && /^nf(Rise|FadeIn)$/.test(e.animationName)) {
+      el.classList.remove("nf-reveal");
+      el.style.removeProperty("--d");
+    }
+  }, true);
   var IMGS = ".nf-card img, .nfl-pimg img, .nf-t10-poster, .nfm-bd, .nfm-epimg img, .nfm-scimg img, .nf-pop-media img.bd, .nf-nimg, .nfl-land img";
 
   function seen(img) { img.setAttribute("data-nfl", "1"); }
@@ -205,31 +261,16 @@
     }
     imgs.forEach(prep);
     if (root.querySelectorAll) root.querySelectorAll(".nfl-g").forEach(function (g, i) { g.style.setProperty("--gi", String(i)); });
-    var n = 0;
-    list.forEach(function (el) {
-      if (el._nfr) return;
-      el._nfr = 1;
-      if (n++ > 60) return;                              // gros lots (défilement infini) : on n'anime que le début
-      var idx = Array.prototype.indexOf.call(el.parentNode ? el.parentNode.children : [], el);
-      var step = el.classList.contains("nfl-row") ? 70 : 42;
-      el.style.setProperty("--d", Math.min((idx < 0 ? 0 : idx % 14) * step, 600) + "ms");
-      el.classList.add("nf-reveal");
-    });
+    list.forEach(track);
   }
 
-  var queue = [], scheduled = false;
-  function flush() {
-    scheduled = false;
-    var nodes = queue;
-    queue = [];
-    nodes.forEach(function (n) { if (n.isConnected) collect(n); });
-  }
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
-      m.addedNodes.forEach(function (n) { if (n.nodeType === 1) queue.push(n); });
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.isConnected) collect(n); });
     });
-    if (queue.length && !scheduled) { scheduled = true; requestAnimationFrame(flush); }
+    if (batch.length) reveal();
   }).observe(document.body, { childList: true, subtree: true });
 
   collect(document.body);
+  if (batch.length) reveal();
 })();

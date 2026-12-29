@@ -40,6 +40,8 @@
     s.textContent =
       "#nf-lib.nfl-nohero:not(.mode-grid) .nfl-head{position:relative;top:auto;right:auto;left:auto;padding:6rem var(--nf-gutter,3.3%) 1.2rem}" +
       "#nf-mhome.nfl-nohero>.nfl-body{padding-top:calc(var(--nf-header-height,68px) + 1.5rem)}" +
+      // pages Films / Séries : sur un écran peu haut, un grand logo remontait sous le titre et les pastilles
+      "#nf-lib .nf-hero .nf-logo{max-height:min(140px,13vh)}" +
       "@media (max-width:800px){#nf-lib.nfl-nohero:not(.mode-grid) .nfl-head{padding-top:4.8rem}}";
     document.head.appendChild(s);
   }
@@ -232,6 +234,18 @@
     var host = body.closest("#nf-lib, #nf-mhome") || body;
     host.classList.toggle("nfl-nohero", !heroOn);
 
+    // le bandeau arrive après les rangées (sa requête est plus lente) : on lui garde sa place, sinon tout
+    // ce qui est en dessous sauterait vers le bas à son arrivée
+    var ph = null;
+    if (heroOn && window.nfHero) {
+      window.nfHero.style();
+      ph = document.createElement("div");
+      ph.className = "nf-hero nf-hero-ph";
+      ph.setAttribute("aria-hidden", "true");
+      body.appendChild(ph);
+    }
+    function dropPh() { if (ph && ph.parentNode) ph.remove(); ph = null; }
+
     var wrap = document.createElement("div");
     wrap.className = "nfl-rows";
     body.appendChild(wrap);
@@ -241,12 +255,14 @@
       Fields: "Overview,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,RemoteTrailers"
     })).then(function (r) {
       var list = (r.Items || []).filter(function (i) { return i.BackdropImageTags && i.BackdropImageTags.length; }).slice(0, 6);
-      if (token !== S.token || !list.length || !window.nfHero) return;
+      if (token !== S.token) return;
+      if (!list.length || !window.nfHero) { dropPh(); return; }
       window.nfHero.style();
       var hero = window.nfHero.build(list);
-      body.insertBefore(hero, body.firstChild);
+      if (ph && ph.parentNode === body) body.replaceChild(hero, ph); else body.insertBefore(hero, body.firstChild);
+      ph = null;
       window.nfHero.restart(hero);
-    }).catch(function () {});
+    }).catch(function () { if (token === S.token) dropPh(); });
 
     if (info.home) { if (flag("nf_top10", "1") !== "0") top10(info, body, token); buildHomeRows(info, wrap, token); return; }
 

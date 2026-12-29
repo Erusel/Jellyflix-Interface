@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1] - 2026-12-29
+
+- **Apparitions refaites** : les cartes, rangées et épisodes apparaissent quand ils arrivent à l'écran, et plus tous d'un coup au chargement (une rangée plus bas s'anime quand on y descend). Les cartes d'une rangée apparaissent ensemble, de gauche à droite. Une animation ne se rejoue plus quand un élément change de place, et les rangées ne montent plus en même temps que leurs cartes : elles se fondent.
+- **Ouverture du site** : écran noir tout de suite quand l'intro JELLYFLIX va jouer (l'accueil s'affichait une fraction de seconde avant elle). Pendant l'intro, les apparitions de la page attendent : elles se jouent quand l'intro s'efface, au lieu de se terminer derrière elle.
+- **Mode Modern** : au démarrage, la barre et l'accueil de Jellyfin ne s'affichent plus avant ceux de Jellyflix ; l'accueil natif ne se voit plus à travers pendant le fondu. En changeant de page (Accueil, Films, Séries), le fond reste sombre et seul le contenu fait le fondu : la page native n'apparaît plus dessous.
+- **Pages Films / Séries** : la place du bandeau est réservée dès l'ouverture, les rangées ne sautent plus vers le bas quand il arrive. Sur un écran peu haut, un grand logo ne remonte plus sous le titre et les pastilles.
+- Menu du compte : une seule animation d'ouverture, courte (l'ancienne, plus lente, passait par-dessus celle du nouveau menu).
+
 ## [1.2.0] - 2026-12-29
 
 - **Menu du compte refait** : grand avatar, nom et rôle en tête (clic : profil), icônes alignées, séparateurs, petite flèche à côté de l'avatar, ouverture animée, clavier (Échap, flèches). Ses styles sont maintenant dans le plugin : ils ne dépendent plus de la version du thème servie par jsDelivr.

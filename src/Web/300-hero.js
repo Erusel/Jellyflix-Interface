@@ -86,6 +86,7 @@
   var css = `
   .nf-hero { position: relative; width: 100%; height: 72vh; min-height: 420px; max-height: 760px;
     margin: -6rem 0 -4rem 0; overflow: hidden; background: #141414; }
+  .nf-hero-ph { background: transparent; animation: none !important; pointer-events: none; }
   .nf-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
   .nf-slide.active { opacity: 1; pointer-events: auto; }
   .nf-bg { position: absolute; inset: 0; background-size: cover; background-position: center 20%; }
@@ -314,7 +315,7 @@
   // Quand on quitte la page, on coupe les bandes-annonces ; quand on revient, on les relance
   window.addEventListener("hashchange", function () {
     setTimeout(function () {
-      document.querySelectorAll(".nf-hero").forEach(function (h) {
+      document.querySelectorAll(".nf-hero:not(.nf-hero-ph)").forEach(function (h) {
         if (h.getClientRects().length === 0) trailerStop(h);
         else if (!h._playing) { scheduleTrailer(h, parseInt(h.dataset.idx || "0", 10)); restart(h); }
       });

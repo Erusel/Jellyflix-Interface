@@ -15,6 +15,10 @@
   st.id = "nf-nav-style";
   st.textContent = [
     "html.nf-own-user .skinHeader .headerUserButton{display:none!important}",
+    // démarrage (mode Modern) : barre et accueil de Jellyfin invisibles le temps que ceux de Jellyflix arrivent ;
+    // ensuite, l'accueil natif reste caché sous l'accueil Jellyflix (il se voyait à travers pendant son fondu)
+    "html.nf-cloak-bar:not(.nf-modern-nav) .MuiAppBar-root{opacity:0!important}",
+    "html.nf-cloak-home .homePage,body.nf-mhome-on .homePage{visibility:hidden!important}",
     // la barre de Jellyfin 10.11 a « contain: content », qui couperait le menu sous ses 84 px
     "html .skinHeader:has(.nf-user.open){contain:none!important}",
     // bouton : avatar + petite flèche
@@ -59,6 +63,29 @@
     "@media (pointer:coarse){html .nf-um-item{min-height:46px}}"
   ].join("\n");
   document.head.appendChild(st);
+
+  /* ---------- Démarrage propre (mode Modern) ----------
+     Jellyfin affiche d'abord sa propre barre et son accueil, puis Jellyflix les remplace : on voyait passer les
+     deux, l'un à travers l'autre. Si le dernier démarrage était en mode Modern, on les garde invisibles le temps
+     que les nôtres arrivent (3 s au plus, au cas où). */
+  var docEl = document.documentElement;
+  function isHomeHash() {
+    var h = location.hash;
+    return (h === "" || h === "#/" || /^#!?\/home(\.html)?(\?|$)/.test(h)) && !/[?&]tab=[1-9]/.test(h);
+  }
+  function standaloneHash() { return /^#!?\/(login|selectserver|addserver|forgotpassword|wizard|start|video|dashboard)/.test(location.hash); }
+  if (flag("nf_layout", "") === "modern" && !standaloneHash()) {
+    if (flag("nf_mnav", "1") !== "0") docEl.classList.add("nf-cloak-bar");
+    if (flag("nf_mhome", "1") !== "0" && isHomeHash()) docEl.classList.add("nf-cloak-home");
+    setTimeout(function () { docEl.classList.remove("nf-cloak-bar", "nf-cloak-home"); }, 3000);
+  }
+  function uncloak() {
+    var legacy = docEl.classList.contains("nf-legacy"), off = standaloneHash() || document.body.classList.contains("nf-standalone");
+    var mode = docEl.classList.contains("nf-modern") ? "modern" : (legacy ? "legacy" : "");
+    if (mode && flag("nf_layout", "") !== mode) { try { localStorage.setItem("nf_layout", mode); } catch (e) {} }
+    if (docEl.classList.contains("nf-cloak-bar") && (docEl.classList.contains("nf-modern-nav") || legacy || off)) docEl.classList.remove("nf-cloak-bar");
+    if (docEl.classList.contains("nf-cloak-home") && (document.body.classList.contains("nf-mhome-on") || legacy || off || !isHomeHash())) docEl.classList.remove("nf-cloak-home");
+  }
 
   function api() { return window.ApiClient; }
 
@@ -490,6 +517,7 @@
     pending = false;
     setBodyClasses();
     buildLeft();
+    uncloak();
     buildSearch();
     syncSearch();
     loadViews();
