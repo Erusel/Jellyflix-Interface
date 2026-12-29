@@ -1,8 +1,8 @@
 /* Options de Jellyflix Interface dans Réglages → Jellyflix (Jellyflix Core) */
 (function () {
   var s = window.Jellyflix.settings;
-  s.toggle({ key: "nf_hero", group: "Accueil", label: "Bandeau d'accueil", desc: "Grand visuel en haut de l'accueil, avec bande-annonce", order: 10 });
-  s.toggle({ key: "nf_top10", group: "Accueil", label: "Rangée Top 10", desc: "Les titres les plus regardés du moment (mode Legacy)", order: 20 });
+  s.toggle({ key: "nf_hero", group: "Accueil", label: "Bandeau d'accueil", desc: "Grand visuel en haut de l'accueil et des pages Films / Séries, avec bande-annonce", order: 10 });
+  s.toggle({ key: "nf_top10", group: "Accueil", label: "Rangée Top 10", desc: "Les titres les plus regardés du moment, sur l'accueil", order: 20 });
   s.toggle({ key: "nf_trailers", group: "Accueil", label: "Bandes-annonces automatiques", desc: "Dans le bandeau, l'aperçu au survol et la fiche", order: 70, reload: false });
   s.toggle({ key: "nf_lib", group: "Accueil", label: "Pages Films / Séries façon Netflix", desc: "Rangées par genre, vue grille avec tri et filtre", order: 80 });
   s.toggle({ key: "nf_mhome", group: "Accueil", label: "Accueil Jellyflix (mode Modern)", desc: "Remplace l'accueil de Jellyfin quand l'affichage est en mode Modern", order: 90 });

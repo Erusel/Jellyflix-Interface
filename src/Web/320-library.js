@@ -32,6 +32,17 @@
   var cache = { genres: {}, order: {} };
   var rowIO = null, gridIO = null, filterT = null;
 
+  // Sans bandeau, l'en-tête (Films / Séries) et les rangées ne doivent pas passer sous la barre du haut
+  function noHeroStyle() {
+    if (document.getElementById("nfl-nohero-style")) return;
+    var s = document.createElement("style");
+    s.id = "nfl-nohero-style";
+    s.textContent =
+      "#nf-lib.nfl-nohero:not(.mode-grid) .nfl-head{position:relative;top:auto;right:auto;left:auto;padding:6rem var(--nf-gutter,3.3%) 1.2rem}" +
+      "#nf-mhome.nfl-nohero>.nfl-body{padding-top:calc(var(--nf-header-height,68px) + 1.5rem)}" +
+      "@media (max-width:800px){#nf-lib.nfl-nohero:not(.mode-grid) .nfl-head{padding-top:4.8rem}}";
+    document.head.appendChild(s);
+  }
   function flag(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function api() { return window.ApiClient; }
   function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML; }
@@ -215,12 +226,17 @@
       });
     }, { rootMargin: "600px 0px" });
     body.innerHTML = "";
+    noHeroStyle();
+    // Réglages : « Bandeau d'accueil » (nf_hero) et « Rangée Top 10 » (nf_top10)
+    var heroOn = flag("nf_hero", "1") !== "0";
+    var host = body.closest("#nf-lib, #nf-mhome") || body;
+    host.classList.toggle("nfl-nohero", !heroOn);
 
     var wrap = document.createElement("div");
     wrap.className = "nfl-rows";
     body.appendChild(wrap);
 
-    items(baseQ(info, {
+    if (heroOn) items(baseQ(info, {
       SortBy: "Random", Limit: 18, HasOverview: true, EnableImageTypes: "Backdrop,Logo,Primary",
       Fields: "Overview,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,RemoteTrailers"
     })).then(function (r) {
@@ -232,7 +248,7 @@
       window.nfHero.restart(hero);
     }).catch(function () {});
 
-    if (info.home) { top10(info, body, token); buildHomeRows(info, wrap, token); return; }
+    if (info.home) { if (flag("nf_top10", "1") !== "0") top10(info, body, token); buildHomeRows(info, wrap, token); return; }
 
     rowDefs(info).forEach(function (def) { wrap.appendChild(makeRow(def.t, def.f, def.all)); });
 

@@ -13,7 +13,51 @@
 
   var st = document.createElement("style");
   st.id = "nf-nav-style";
-  st.textContent = "html.nf-own-user .skinHeader .headerUserButton{display:none!important}";
+  st.textContent = [
+    "html.nf-own-user .skinHeader .headerUserButton{display:none!important}",
+    // la barre de Jellyfin 10.11 a « contain: content », qui couperait le menu sous ses 84 px
+    "html .skinHeader:has(.nf-user.open){contain:none!important}",
+    // bouton : avatar + petite flèche
+    "html .nf-user{position:relative;display:flex;align-items:center;margin-left:.35rem}",
+    "html .nf-user-btn{display:inline-flex;align-items:center;gap:.15rem;margin:0;padding:3px;border:0;border-radius:8px;background:none;color:#fff;cursor:pointer;font:inherit}",
+    "html .nf-user-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+    "html .nf-avatar{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:6px;" +
+      "background:var(--nf-red,#e50914) center/cover no-repeat;color:#fff;font:700 .95rem/1 var(--nf-font,inherit);box-shadow:none;transition:box-shadow .2s}",
+    "html .nf-user-btn:hover .nf-avatar,html .nf-user.open .nf-avatar{box-shadow:0 0 0 2px rgba(255,255,255,.85)}",
+    "html .nf-caret{font-size:20px!important;line-height:1;color:var(--nf-text-soft,#e5e5e5);transition:transform .2s}",
+    "html .nf-user.open .nf-caret{transform:rotate(180deg)}",
+    // panneau
+    "html .nf-umenu{position:absolute;top:calc(100% + 10px);right:0;z-index:1002;box-sizing:border-box;width:264px;padding:6px;" +
+      "border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(16,16,16,.97);box-shadow:0 18px 50px rgba(0,0,0,.75);" +
+      "-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);text-align:left;color:#fff;font-family:var(--nf-font,inherit);" +
+      "visibility:hidden;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}",
+    "html .nf-user.open .nf-umenu{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease}",
+    "html:not(.nf-motion) .nf-umenu{transition:none!important;transform:none}",
+    "html .nf-umenu::before{content:'';position:absolute;top:-6px;right:28px;width:10px;height:10px;border-top:1px solid rgba(255,255,255,.1);" +
+      "border-left:1px solid rgba(255,255,255,.1);border-bottom:0;border-right:0;background:rgb(16,16,16);transform:rotate(45deg)}",
+    // en-tête : avatar + nom + rôle (cliquable : ouvre le profil)
+    "html .nf-um-head{display:flex;align-items:center;gap:.75rem;width:100%;box-sizing:border-box;margin:0 0 4px;padding:10px 10px 12px;border:0;" +
+      "border-bottom:1px solid rgba(255,255,255,.08);border-radius:6px 6px 0 0;background:none;color:#fff;cursor:pointer;font:inherit;text-align:left}",
+    "html .nf-um-head:hover .nf-um-name{text-decoration:underline}",
+    "html .nf-um-av{display:inline-flex;flex:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:6px;" +
+      "background:var(--nf-red,#e50914) center/cover no-repeat;color:#fff;font-weight:700;font-size:1.1rem}",
+    "html .nf-um-who{display:flex;flex-direction:column;min-width:0;gap:2px}",
+    "html .nf-um-name{overflow:hidden;color:#fff;font-size:1rem;font-weight:700;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}",
+    "html .nf-um-role{color:var(--nf-text-muted,#808080);font-size:.78rem;line-height:1.2}",
+    // éléments : icône (colonne fixe) + libellé, alignés sur une ligne
+    "html .nf-um-item{display:flex!important;flex-direction:row!important;align-items:center;gap:.8rem;width:100%;box-sizing:border-box;min-height:40px;margin:0;" +
+      "padding:.5rem .7rem;border:0;border-radius:6px;background:none;color:var(--nf-text-soft,#e5e5e5);cursor:pointer;" +
+      "font:500 .9rem/1.2 var(--nf-font,inherit);text-align:left;white-space:nowrap}",
+    "html .nf-um-item .material-icons{display:inline-block!important;flex:none;width:20px;margin:0;font-size:20px!important;line-height:1;text-align:center;color:var(--nf-text-dim,#b3b3b3)}",
+    "html .nf-um-item:hover,html .nf-um-item:focus-visible{background:rgba(255,255,255,.08);color:#fff;outline:none}",
+    "html .nf-um-item:hover .material-icons,html .nf-um-item:focus-visible .material-icons{color:#fff}",
+    "html .nf-um-item.danger:hover,html .nf-um-item.danger:focus-visible{background:rgba(229,9,20,.14)}",
+    "html .nf-um-item.danger:hover .material-icons{color:var(--nf-red,#e50914)}",
+    "html .nf-um-sep{height:1px;margin:4px 6px;background:rgba(255,255,255,.08)}",
+    // téléphones : le menu se cale sous la barre, sur toute la largeur utile
+    "@media (max-width:700px){html .nf-umenu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);right:3vw;width:min(300px,94vw)}html .nf-umenu::before{display:none}html .nf-caret{display:none}}",
+    "@media (pointer:coarse){html .nf-um-item{min-height:46px}}"
+  ].join("\n");
   document.head.appendChild(st);
 
   function api() { return window.ApiClient; }
@@ -74,45 +118,57 @@
     }).catch(function () {}).then(function () { meLoading = false; });
   }
 
-  function umItem(act, icon, label) {
-    return '<button type="button" class="nf-um-item" data-a="' + act + '"><span class="material-icons" aria-hidden="true">' + icon + "</span>" + label + "</button>";
+  function umItem(act, icon, label, cls) {
+    return '<button type="button" role="menuitem" class="nf-um-item' + (cls ? " " + cls : "") + '" data-a="' + act + '"><span class="material-icons" aria-hidden="true">' + icon + "</span><span>" + label + "</span></button>";
   }
   function paintUser(wrap) {
     var a = api(), btn = wrap.querySelector(".nf-avatar"), menu = wrap.querySelector(".nf-umenu");
+    if (!btn || !menu) return;
     var admin = !!(me && me.Policy && me.Policy.IsAdministrator);
     var key = me ? [me.Id, me.Name, me.PrimaryImageTag || "", admin, !!window.nfStudio, modern()].join("|") : "";
     if (wrap.getAttribute("data-key") === key) return;
     wrap.setAttribute("data-key", key);
-    if (!me) { btn.innerHTML = '<span class="material-icons" aria-hidden="true" style="font-size:1.4rem">person</span>'; return; }
+    if (!me) { btn.innerHTML = '<span class="material-icons" aria-hidden="true" style="font-size:1.3rem">person</span>'; return; }
     var name = me.Name || "", url = "";
     if (me.PrimaryImageTag && a) url = a.getUrl("Users/" + me.Id + "/Images/Primary", { tag: me.PrimaryImageTag, maxHeight: 128 });
     btn.textContent = url ? "" : (name.charAt(0) || "?").toUpperCase();
     btn.style.backgroundImage = url ? 'url("' + url + '")' : "";
-    btn.title = name;
-    menu.innerHTML = '<div class="nf-um-head"><span class="nf-um-av" style="' + (url ? "background-image:url(&quot;" + url + "&quot;)" : "") + '">' +
-      (url ? "" : esc((name.charAt(0) || "?").toUpperCase())) + '</span><span class="nf-um-name">' + esc(name) + "</span></div>" +
-      umItem("settings", "settings", "R\u00e9glages") + umItem("profile", "person", "Profil") +
-      (admin ? umItem("dash", "dashboard", "Tableau de bord") + (window.nfStudio ? umItem("studio", "edit_note", "Studio m\u00e9tadonn\u00e9es") : "") : "") +
+    wrap.querySelector(".nf-user-btn").title = name;
+    menu.innerHTML = '<button type="button" role="menuitem" class="nf-um-head" data-a="profile"><span class="nf-um-av" style="' + (url ? "background-image:url(&quot;" + url + "&quot;)" : "") + '">' +
+      (url ? "" : esc((name.charAt(0) || "?").toUpperCase())) + '</span><span class="nf-um-who"><span class="nf-um-name">' + esc(name) + '</span><span class="nf-um-role">' +
+      (admin ? "Administrateur" : "Utilisateur") + "</span></span></button>" +
+      umItem("settings", "tune", "R\u00e9glages") + umItem("profile", "account_circle", "Profil") +
+      (admin ? '<div class="nf-um-sep"></div>' + umItem("dash", "dashboard", "Tableau de bord") + (window.nfStudio ? umItem("studio", "edit_note", "Studio m\u00e9tadonn\u00e9es") : "") : "") +
       (modern() ? umItem("native", "swap_horiz", "Barre Jellyfin d'origine") : "") +
-      '<div class="nf-um-sep"></div>' + umItem("logout", "exit_to_app", "Se d\u00e9connecter");
+      '<div class="nf-um-sep"></div>' + umItem("logout", "logout", "Se d\u00e9connecter", "danger");
   }
   function paintUsers() { document.querySelectorAll(".nf-user").forEach(paintUser); }
 
   function userMenu(target) {
     var wrap = document.createElement("div");
     wrap.className = "nf-user";
-    wrap.innerHTML = '<button type="button" class="nf-avatar" aria-haspopup="true" title="Compte"></button><div class="nf-umenu" role="menu"></div>';
+    wrap.innerHTML = '<button type="button" class="nf-user-btn" aria-haspopup="menu" aria-expanded="false" title="Compte"><span class="nf-avatar"></span>' +
+      '<span class="material-icons nf-caret" aria-hidden="true">arrow_drop_down</span></button><div class="nf-umenu" role="menu"></div>';
     target.appendChild(wrap);
-    var btn = wrap.querySelector(".nf-avatar"), menu = wrap.querySelector(".nf-umenu");
+    var btn = wrap.querySelector(".nf-user-btn"), menu = wrap.querySelector(".nf-umenu");
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      document.querySelectorAll(".nf-user.open").forEach(function (x) { if (x !== wrap) x.classList.remove("open"); });
-      wrap.classList.toggle("open");
+      setOpen(wrap, !wrap.classList.contains("open"));
+    });
+    wrap.addEventListener("keydown", function (e) {
+      if (!wrap.classList.contains("open")) return;
+      if (e.key === "Escape") { e.stopPropagation(); setOpen(wrap, false); btn.focus(); return; }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      var its = [].slice.call(menu.querySelectorAll("button")), i = its.indexOf(document.activeElement);
+      i = e.key === "ArrowDown" ? (i + 1) % its.length : (i <= 0 ? its.length - 1 : i - 1);
+      if (its[i]) its[i].focus();
     });
     menu.addEventListener("click", function (e) {
-      var b = e.target.closest(".nf-um-item");
+      e.stopPropagation();
+      var b = e.target.closest(".nf-um-item, .nf-um-head");
       if (!b) return;
-      wrap.classList.remove("open");
+      setOpen(wrap, false);
       var a = api(), act = b.getAttribute("data-a"), id = a && a.getCurrentUserId && a.getCurrentUserId();
       if (act === "settings") window.location.hash = "#/mypreferencesmenu?userId=" + id;
       else if (act === "profile") window.location.hash = "#/userprofile?userId=" + id;
@@ -127,7 +183,14 @@
     paintUser(wrap);
     loadMe(false);
   }
-  document.addEventListener("click", function () { document.querySelectorAll(".nf-user.open").forEach(function (x) { x.classList.remove("open"); }); });
+  function setOpen(wrap, on) {
+    document.querySelectorAll(".nf-user.open").forEach(function (x) { if (x !== wrap) setOpen(x, false); });
+    wrap.classList.toggle("open", on);
+    var b = wrap.querySelector(".nf-user-btn");
+    if (b) b.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  document.addEventListener("click", function () { document.querySelectorAll(".nf-user.open").forEach(function (x) { setOpen(x, false); }); });
+  window.addEventListener("hashchange", function () { document.querySelectorAll(".nf-user.open").forEach(function (x) { setOpen(x, false); }); });
 
   // Mode Legacy : notre avatar remplace le bouton du compte de Jellyfin
   function buildLegacyUser() {
@@ -228,25 +291,72 @@
     function close() { if (!inp.value) box.classList.remove("open"); }
 
     btn.addEventListener("click", function () {
-      if (box.classList.contains("open") && inp.value) go(inp.value); else open();
+      if (box.classList.contains("open") && inp.value) { clearTimeout(searchTimer); go(inp.value, inp); } else open();
     });
     inp.addEventListener("blur", function () { setTimeout(close, 150); });
     inp.addEventListener("keydown", function (e) {
       e.stopPropagation();
-      if (e.key === "Escape") { inp.value = ""; inp.blur(); box.classList.remove("open"); }
-      if (e.key === "Enter") go(inp.value);
+      if (e.key === "Escape") {
+        clearTimeout(searchTimer);
+        if (inp.value && onSearchPage()) go("", inp);
+        inp.value = ""; inp.blur(); box.classList.remove("open");
+      }
+      if (e.key === "Enter") { clearTimeout(searchTimer); go(inp.value, inp); }
     });
     inp.addEventListener("input", function () {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { if (inp.value.trim().length > 1) go(inp.value); }, 450);
+      // une courte pause dans la frappe suffit ; dès la première lettre
+      searchTimer = setTimeout(function () { go(inp.value, inp); }, 280);
     });
   }
 
-  function go(v) {
-    v = (v || "").trim();
-    if (!v) return;
-    window.location.hash = "#/search?query=" + encodeURIComponent(v);
+  /* ---------- Recherche sans coupure ----------
+     Avant : chaque pause dans la frappe changeait l'adresse (#/search?query=…), la page de résultats se reconstruisait
+     et son propre champ prenait le focus : la saisie était coupée.
+     Maintenant : on ne change d'adresse qu'UNE fois (pour ouvrir la page de résultats) ; ensuite on écrit dans le champ
+     natif de la page (caché), qui met à jour les résultats tout seul. Le focus reste dans notre barre. */
+  var pushed = null, guardUntil = 0, guardInp = null;
+  function onSearchPage() { return /^#!?\/search/.test(location.hash); }
+  function hashQuery() {
+    var h = location.hash, qi = h.indexOf("?");
+    return qi >= 0 ? (new URLSearchParams(h.slice(qi + 1)).get("query") || "") : "";
   }
+  function setNativeValue(el, v) {
+    var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    if (d && d.set) d.set.call(el, v); else el.value = v;   // passe aussi par React (sinon il ignore la valeur)
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function keepFocus(inp, ms) { guardInp = inp; guardUntil = Date.now() + ms; }
+  function go(v, inp) {
+    v = (v || "").trim();
+    if (!onSearchPage()) {
+      if (!v) return;
+      pushed = v;
+      if (inp) keepFocus(inp, 3000);
+      window.location.hash = "#/search?query=" + encodeURIComponent(v);
+      return;
+    }
+    pushed = v;
+    var tries = 0;
+    (function put() {
+      if (!onSearchPage() || pushed !== v) return;
+      var nat = nativeSearchInput();
+      if (!nat) { if (++tries < 30) setTimeout(put, 100); return; }   // page de résultats encore en chargement
+      if (nat.value !== v) setNativeValue(nat, v);
+    })();
+  }
+  // La page de résultats donne le focus à son champ en s'affichant : on le rend à notre barre, curseur en fin de texte
+  document.addEventListener("focusin", function (e) {
+    var inp = guardInp, el = e.target;
+    if (!inp || Date.now() > guardUntil || el === inp || !el || el.tagName !== "INPUT" || el.closest("#nf-search")) return;
+    if (!inp.isConnected) return;
+    setTimeout(function () {
+      inp.focus();
+      var n = inp.value.length;
+      try { inp.setSelectionRange(n, n); } catch (x) {}
+    }, 0);
+  }, true);
 
   /* ---------- État (lien actif + classes de page) ---------- */
   function setActive() {
@@ -311,7 +421,9 @@
   // donc la mise en page ne bouge pas et on ne risque pas de cacher les résultats). Il garde sa place et continue de
   // fonctionner : c'est notre barre qui change l'adresse (#/search?query=...), et la page affiche les résultats.
   function nativeSearchInput() {
-    if (!/^#\/search/.test(location.hash)) return null;
+    if (!onSearchPage()) return null;
+    var known = document.querySelector("#searchPage #searchTextInput, #searchTextInput");
+    if (known && known.getClientRects().length) return known;
     var list = document.querySelectorAll("input"), cand = [];
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
@@ -354,16 +466,16 @@
 
   function syncSearch() {
     var box = document.getElementById("nf-search");
-    var onSearch = /^#\/search/.test(location.hash);
-    if (!onSearch) restoreNative();
+    var onSearch = onSearchPage();
+    if (!onSearch) { restoreNative(); pushed = null; }
     if (!box) return;
     box.style.display = "";
     var inp = box.querySelector("input");
     if (onSearch) {
       var nat = nativeSearchInput();
       if (nat) hideNative(nat);
-      var q = "", h = location.hash, qi = h.indexOf("?");
-      if (qi >= 0) q = new URLSearchParams(h.slice(qi + 1)).get("query") || "";
+      if (nat && pushed !== null && nat.value !== pushed && Date.now() < guardUntil) go(pushed);   // tapé pendant le chargement
+      var q = pushed !== null ? pushed : hashQuery();
       if (inp && document.activeElement !== inp && inp.value !== q) inp.value = q;   // notre barre affiche la requête en cours
       box.classList.add("open");
     } else if (inp && inp.value && document.activeElement !== inp) {                  // on a quitté la recherche : on vide
@@ -390,6 +502,11 @@
   var lastHash = location.hash;
   window.addEventListener("hashchange", function () {
     if (/^#!?\/userprofile/.test(lastHash)) loadMe(true);
+    // adresse de recherche changée par quelqu'un d'autre (précédent / suivant, lien) : elle redevient la référence
+    if (onSearchPage() && pushed !== null && hashQuery() !== pushed && Date.now() > guardUntil) {
+      var nat = nativeSearchInput();
+      if (!nat || nat.value !== pushed) pushed = null;
+    }
     lastHash = location.hash;
     setTimeout(schedule, 150);
   });

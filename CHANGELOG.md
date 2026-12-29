@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] - 2026-12-29
+
+- **Menu du compte refait** : grand avatar, nom et rôle en tête (clic : profil), icônes alignées, séparateurs, petite flèche à côté de l'avatar, ouverture animée, clavier (Échap, flèches). Ses styles sont maintenant dans le plugin : ils ne dépendent plus de la version du thème servie par jsDelivr.
+- Jellyfin 10.11 : le menu n'est plus coupé sous la barre du haut.
+- **Bandeau d'accueil** et **Rangée Top 10** : les réglages sont respectés partout. L'accueil Jellyflix (mode Modern) et les pages Films / Séries affichaient toujours le bandeau et le Top 10, même désactivés. Sans bandeau, l'en-tête et les rangées se placent sous la barre du haut.
+- **Recherche sans coupure** : avant, chaque pause dans la frappe rechargeait la page de résultats, qui reprenait le focus et coupait la saisie. Maintenant la page de résultats s'ouvre une seule fois, puis les résultats se mettent à jour pendant qu'on tape, dès la première lettre. Entrée lance la recherche tout de suite, Échap vide le champ.
+
 ## [1.1.0] - 2026-12-28
 
 - Nécessite **Jellyflix Core 1.3.0** : les options passent dans la nouvelle page Réglages, rangées en cartes (Accueil, Fiches, Navigation, Intro, Animations) avec une description pour chacune.
